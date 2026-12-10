@@ -104,8 +104,8 @@ class Config:
     # ========================================
     
     # Credenciales
-    USERNAME = os.getenv('EFACTURA_USERNAME', 'shernanb')
-    PASSWORD = os.getenv('EFACTURA_PASSWORD', 'Samuel1023622477*')
+    USERNAME = os.getenv('EFACTURA_USERNAME', '*****')
+    PASSWORD = os.getenv('EFACTURA_PASSWORD', '*****')
 
     # Configuración de logging
     LOG_FILE = 'efactura_bot.log'
