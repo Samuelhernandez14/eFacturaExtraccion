@@ -16,6 +16,7 @@ class DownloadHandler:
         self.download_path.mkdir(parents=True, exist_ok=True)
         self.total_downloaded = 0
         self.batch_count = 0
+        self.filename_prefix = None  # Búsqueda masiva: prefijo (nº documento) para no pisar archivos entre pestañas
         logger.info(f"DownloadHandler inicializado - Carpeta: {self.download_path}")
     
     async def setup_stealth_mode(self):
@@ -409,6 +410,9 @@ class DownloadHandler:
                     
                     if not suggested_name.lower().endswith('.zip'):
                         suggested_name += '.zip'
+
+                    if self.filename_prefix:
+                        suggested_name = f"{self.filename_prefix}_{suggested_name}"
                     
                     final_path = self.download_path / suggested_name                   
                     

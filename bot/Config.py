@@ -47,6 +47,30 @@ class Config:
     NIT_EMISOR_CHECKBOX = '#RS_SENDERCIF'
     NIT_EMISOR_INPUT = '#RS_SENDERCIF_Field'
 
+    # ========================================
+    # BÚSQUEDA MASIVA POR NÚMERO DE DOCUMENTO (MainMasivo.py)
+    # ========================================
+
+    # Se abre UN navegador por cada usuario de get_cuentas() (el sitio solo
+    # permite una sesión por usuario). Pestañas en paralelo dentro de cada
+    # navegador (misma sesión). Súbelo a 2 si el sitio lo tolera.
+    PESTANAS_POR_NAVEGADOR = 1
+
+    # Archivo con los documentos a buscar, uno por línea:
+    #   DISP209            -> usa NIT_EMISOR de arriba
+    #   DISP209;89898      -> usa ese NIT para ese documento
+    # Líneas vacías o que empiezan con # se ignoran.
+    DOCUMENTOS_FILE = str(Path(__file__).parent / "documentos.txt")
+
+    # Reintentos por documento si falla la búsqueda/descarga
+    REINTENTOS_DOCUMENTO = 2
+
+    # Selectores del filtro por número de documento
+    NUM_DOCUMENTO_CHECKBOX = '#RS_FACTNAME'
+    NUM_DOCUMENTO_INPUT = '#RS_FACTNAME_Field'
+    FECHA_CHECKBOX = '#RS_FACTDATE'
+    FECHA_IN_CHECKBOX = '#RS_FACT_IN_DATE'
+
     @classmethod
     def get_nit_emisor(cls):
         """Devuelve el NIT del emisor limpio, o None si no está configurado"""
@@ -104,8 +128,19 @@ class Config:
     # ========================================
     
     # Credenciales
-    USERNAME = os.getenv('EFACTURA_USERNAME', '*****')
-    PASSWORD = os.getenv('EFACTURA_PASSWORD', '*****')
+    USERNAME = os.getenv('EFACTURA_USERNAME', 'shernanb')
+    PASSWORD = os.getenv('EFACTURA_PASSWORD', 'Samuel1023622477*')
+
+    # Credenciales usuario 2 (segundo navegador de MainMasivo.py)
+    # Déjalo vacío ('') para trabajar solo con el usuario 1.
+    USERNAME_2 = os.getenv('EFACTURA_USERNAME_2', 'sdelgada')
+    PASSWORD_2 = os.getenv('EFACTURA_PASSWORD_2', 'Savia.2022')
+
+    @classmethod
+    def get_cuentas(cls) -> list:
+        """Usuarios configurados para la búsqueda masiva: [(usuario, clave), ...]"""
+        cuentas = [(cls.USERNAME, cls.PASSWORD), (cls.USERNAME_2, cls.PASSWORD_2)]
+        return [(u, p) for u, p in cuentas if u and p]
 
     # Configuración de logging
     LOG_FILE = 'efactura_bot.log'

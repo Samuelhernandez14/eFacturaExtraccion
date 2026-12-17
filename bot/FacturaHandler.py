@@ -165,6 +165,36 @@ class FacturaHandler:
             logger.error(f"Error configurando filtro NIT emisor: {str(e)}")
             raise
 
+    async def set_documento_filter(self, numero: str, nit: str = None):
+        """Filtro para búsqueda masiva: sin fechas, por número de documento y NIT emisor."""
+        # 1. Fechas vacías: desmarcar los filtros de fecha
+        for selector in (Config.FECHA_CHECKBOX, Config.FECHA_IN_CHECKBOX):
+            checkbox = self.page.locator(selector)
+            if await checkbox.count() > 0 and await checkbox.is_checked():
+                await checkbox.uncheck()
+                await self.page.wait_for_timeout(300)
+
+        # 2. Número de documento
+        await self.page.locator(Config.NUM_DOCUMENTO_CHECKBOX).check()
+        doc_input = self.page.locator(Config.NUM_DOCUMENTO_INPUT)
+        await doc_input.wait_for(state="visible", timeout=10000)
+        await doc_input.click()
+        await doc_input.fill(numero)
+        await self.page.wait_for_timeout(300)
+
+        # 3. NIT emisor (si hay)
+        nit = (str(nit).strip() if nit else None) or Config.get_nit_emisor()
+        nit_checkbox = self.page.locator(Config.NIT_EMISOR_CHECKBOX)
+        if nit:
+            await nit_checkbox.check()
+            nit_input = self.page.locator(Config.NIT_EMISOR_INPUT)
+            await nit_input.wait_for(state="visible", timeout=10000)
+            await nit_input.click()
+            await nit_input.fill(nit)
+        elif await nit_checkbox.is_checked():
+            await nit_checkbox.uncheck()
+        await self.page.wait_for_timeout(300)
+
     async def _navigate_to_date(self, target_date, is_start_date: bool = True):
         """Navegar al mes y año correcto en el calendario"""
         try:
